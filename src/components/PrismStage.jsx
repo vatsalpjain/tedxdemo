@@ -1,9 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useLayoutEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Text3D, OrbitControls, Center, Environment } from '@react-three/drei';
 import * as THREE from 'three';
 
-// Configuration
+// --- CONFIGURATION ---
 const FONT_PATH = '/fonts/helvetiker_bold.typeface.json';
 
 const textSettings = {
@@ -18,6 +18,7 @@ const textSettings = {
     bevelSegments: 5,
 };
 
+// --- MATERIALS ---
 const redMaterial = new THREE.MeshStandardMaterial({
     color: '#D92424',
     roughness: 0.3,
@@ -30,41 +31,100 @@ const whiteMaterial = new THREE.MeshStandardMaterial({
     metalness: 0.1,
 });
 
+// --- SUB-COMPONENT: PROCEDURAL AUDIENCE ---
+const Audience = () => {
+    const meshRef = useRef();
+    const dummy = useMemo(() => new THREE.Object3D(), []);
+
+    const seatMaterial = useMemo(() => new THREE.MeshStandardMaterial({
+        color: '#111111',
+        roughness: 0.5,
+        metalness: 0.5,
+    }), []);
+
+    useLayoutEffect(() => {
+        if (!meshRef.current) return;
+
+        let index = 0;
+        const rows = 12;            
+        const startRadius = 15;     
+        const rowSpacing = 2.0;     
+
+        for (let r = 0; r < rows; r++) {
+            const radius = startRadius + (r * rowSpacing);
+            const seatsInRow = 20 + (r * 3); 
+            const arcAngle = Math.PI / 1.5; 
+
+            for (let s = 0; s < seatsInRow; s++) {
+                const angle = (Math.PI / 2) - (arcAngle / 2) + (s * (arcAngle / seatsInRow));
+                
+                const x = Math.cos(angle) * radius;
+                const z = Math.sin(angle) * radius;
+                const y = -3 + (r * 0.5); 
+
+                dummy.position.set(x, y, z);
+                dummy.lookAt(0, -1, 0); 
+                dummy.updateMatrix();
+                
+                meshRef.current.setMatrixAt(index++, dummy.matrix);
+            }
+        }
+        // FIX: Update the instance count to match exactly how many seats were made.
+        // This hides the unused instances that were bunching up at (0,0,0) causing the black box artifact.
+        meshRef.current.count = index; 
+        meshRef.current.instanceMatrix.needsUpdate = true;
+    }, [dummy]);
+
+    return (
+        <instancedMesh ref={meshRef} args={[null, null, 600]} receiveShadow>
+            <boxGeometry args={[1.2, 1.5, 1.2]} />
+            <primitive object={seatMaterial} attach="material" />
+        </instancedMesh>
+    );
+};
+
+
+// --- MAIN COMPONENT ---
 const PrismStage = () => {
-    // 1. Create specific target objects for the lights to follow
+    // 1. LIGHTING TARGETS (Invisible helpers)
     const leftTarget = useMemo(() => {
         const t = new THREE.Object3D();
-        t.position.set(-8, 0, 2); // Center of "PRISM OF"
+        t.position.set(-8, 0, -2); 
         return t;
     }, []);
 
     const rightTarget = useMemo(() => {
         const t = new THREE.Object3D();
-        t.position.set(6, 0, 0); // Center of "PERSPECTIVES"
+        t.position.set(6, 0, -4); 
         return t;
     }, []);
 
-    // 2. New Target for the Stage Light (Points at the stairs)
     const stageTarget = useMemo(() => {
         const t = new THREE.Object3D();
-        t.position.set(0, -2, 5); // Points at the middle of the stairs
+        t.position.set(0, -2, 5); 
         return t;
     }, []);
 
     return (
-        // CAMER UPDATED: Position [0, 1, 24] - Lower and further back (Audience View)
-        <Canvas shadows gl={{ antialias: true }} camera={{ position: [0, 1, 24], fov: 45 }}>
+        <Canvas 
+            shadows 
+            dpr={[1, 1.5]} // <--- ADDS MOBILE PERFORMANCE LIMIT
+            gl={{ antialias: true }} 
+            camera={{ position: [0, 1, 24], fov: 45 }}
+        >
             <color attach="background" args={['#050505']} />
+            
+            {/* Fog: Blends the distant audience into darkness */}
+            <fog attach="fog" args={['#050505', 15, 45]} />
 
-            {/* --- Targets --- */}
-            <primitive object={leftTarget} />
-            <primitive object={rightTarget} />
-            <primitive object={stageTarget} />
+            {/* --- INVISIBLE TARGETS --- */}
+            <primitive object={leftTarget} visible={false} />
+            <primitive object={rightTarget} visible={false} />
+            <primitive object={stageTarget} visible={false} />
 
-            {/* --- Base Ambient --- */}
+            {/* --- LIGHTING SETUP --- */}
             <ambientLight intensity={0.2} />
 
-            {/* --- Light 1: Left Text Highlight --- */}
             <spotLight
                 position={[-12, 15, 12]} 
                 target={leftTarget}      
@@ -72,12 +132,11 @@ const PrismStage = () => {
                 penumbra={0.4}
                 intensity={1000}
                 castShadow
-                shadow-mapSize-width={2048}
-                shadow-mapSize-height={2048}
+                shadow-mapSize-width={1024}
+                shadow-mapSize-height={1024}
                 shadow-bias={-0.0001}
             />
 
-            {/* --- Light 2: Right Text Highlight --- */}
             <spotLight
                 position={[12, 15, 12]} 
                 target={rightTarget}    
@@ -85,12 +144,12 @@ const PrismStage = () => {
                 penumbra={0.4}
                 intensity={1000}
                 castShadow
-                shadow-mapSize-width={2048}
-                shadow-mapSize-height={2048}
+                shadow-mapSize-width={1024}
+                shadow-mapSize-height={1024}
                 shadow-bias={-0.0001}
             />
 
-            {/* --- THEATRICAL FRONT LIGHT --- */}
+            {/* Front Stage Light */}
             <spotLight
                 position={[0, 10, 40]}   
                 target={stageTarget}     
@@ -101,7 +160,7 @@ const PrismStage = () => {
                 shadow-bias={-0.0001}
             />
 
-            {/* --- RIM LIGHT --- */}
+            {/* Back Rim Light */}
             <spotLight
                 position={[0, 10, -20]} 
                 lookAt={() => new THREE.Vector3(0,0,0)}
@@ -111,23 +170,26 @@ const PrismStage = () => {
                 color="#ffffff"         
             />
 
-
-            {/* --- Text Content --- */}
-            <Center position={[0, 0.75, -4]}>
+            {/* --- TEXT CONTENT --- */}
+            <Center position={[0, 0.75, -5]}>
                 <group> 
+                    {/* LEFT TEXT */}
+                    {/* Position: Pushed back to Z = -5 */}
                     <Text3D 
                         material={redMaterial} 
                         {...textSettings} 
-                        position={[-10.2, 0, 2]} 
+                        position={[-10.2, 0, -5]} 
                         rotation={[0, 0.25, 0]} 
                     >
                         PRISM OF
                     </Text3D>
 
+                    {/* RIGHT TEXT */}
+                    {/* Position: Pushed back to Z = -7 */}
                     <Text3D 
                         material={whiteMaterial} 
                         {...textSettings} 
-                        position={[1.2, 0, 0]} 
+                        position={[1.2, 0, -7]} 
                         rotation={[0, -0.25, 0]}
                     >
                         PERSPECTIVES
@@ -135,67 +197,65 @@ const PrismStage = () => {
                 </group>
             </Center>
 
-            {/* --- STAGE, STAIRS & FLOOR --- */}
+            {/* --- STAGE GEOMETRY --- */}
             <group>
-                {/* 1. THE FLOOR */}
+                {/* 1. Large Ground Floor */}
                 <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.1, -2.65]} receiveShadow>
                     <planeGeometry args={[35, 22]} /> 
                     <meshStandardMaterial color="#050505" roughness={0.9} metalness={0.1} />
                 </mesh>
 
-                {/* 2. The Main Stage Platform */}
+                {/* 2. Main Stage Platform */}
                 <mesh position={[0, -1.05, -5]} receiveShadow>
                     <boxGeometry args={[30, 2.1, 15]} /> 
                     <meshStandardMaterial color="#1a1a1a" roughness={0.9} metalness={0.2} />
                 </mesh>
 
-                {/* 3. The Solid Stairs */}
-                
-                {/* Step 1 (Top) */}
+                {/* --- ROUND MAT --- */}
+                {/* Position Z = 0. This moves it "Ahead" towards the audience. */}
+                <mesh position={[0, 0.01, 0]} receiveShadow>
+                    <cylinderGeometry args={[2, 2, 0.02, 64]} /> 
+                    <meshStandardMaterial color="#D92424" roughness={0.8} metalness={0.1} />
+                </mesh>
+
+                {/* 3. Solid Stairs */}
                 <mesh position={[0, -1.05, 2.9]} receiveShadow>
                     <boxGeometry args={[3.5, 2.1, 0.8]} /> 
                     <meshStandardMaterial color="#1a1a1a" roughness={0.9} metalness={0.1} />
                 </mesh>
-
-                {/* Step 2 */}
                 <mesh position={[0, -1.225, 3.7]} receiveShadow>
                     <boxGeometry args={[3.5, 1.75, 0.6]} /> 
                     <meshStandardMaterial color="#1a1a1a" roughness={0.9} metalness={0.1} />
                 </mesh>
-
-                {/* Step 3 */}
                 <mesh position={[0, -1.4, 4.5]} receiveShadow>
                     <boxGeometry args={[3.5, 1.4, 0.6]} /> 
                     <meshStandardMaterial color="#1a1a1a" roughness={0.9} metalness={0.1} />
                 </mesh>
-
-                {/* Step 4 */}
                 <mesh position={[0, -1.575, 5.3]} receiveShadow>
                     <boxGeometry args={[3.5, 1.05, 0.6]} /> 
                     <meshStandardMaterial color="#1a1a1a" roughness={0.9} metalness={0.1} />
                 </mesh>
-
-                {/* Step 5 */}
                 <mesh position={[0, -1.75, 6.1]} receiveShadow>
                     <boxGeometry args={[3.5, 0.7, 0.6]} /> 
                     <meshStandardMaterial color="#1a1a1a" roughness={0.9} metalness={0.1} />
                 </mesh>
-
-                {/* Step 6 (Bottom) */}
                 <mesh position={[0, -1.925, 6.9]} receiveShadow>
                     <boxGeometry args={[3.5, 0.35, 0.6]} /> 
                     <meshStandardMaterial color="#1a1a1a" roughness={0.9} metalness={0.1} />
                 </mesh>
             </group>
 
-            {/* CONTROLS UPDATED: Restricted for "Audience View" */}
+            {/* --- AUDIENCE --- */}
+            <Audience />
+
+            {/* --- CONTROLS --- */}
             <OrbitControls 
                 makeDefault 
-                enablePan={false}                // Prevent moving the camera sideways (panning)
-                minPolarAngle={Math.PI / 2.3}    // Lock Vertical: Can't look from too high
-                maxPolarAngle={Math.PI / 2.0}    // Lock Vertical: Can't look from below floor
-                minAzimuthAngle={-Math.PI / 1.5}   // Lock Horizontal: Max 270 degrees Left
-                maxAzimuthAngle={Math.PI / 1.5}    // Lock Horizontal: Max 270 degrees Right
+                enablePan={false}
+                minPolarAngle={Math.PI / 2.3}
+                maxPolarAngle={Math.PI / 2.0}
+                minAzimuthAngle={-Math.PI / 1.5}
+                maxAzimuthAngle={Math.PI / 1.5}
                 maxDistance={30} 
                 minDistance={15} 
             />
