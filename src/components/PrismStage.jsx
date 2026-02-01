@@ -46,8 +46,8 @@ const Audience = () => {
         if (!meshRef.current) return;
 
         let index = 0;
-        const rows = 12;            
-        const startRadius = 15;     
+        const rows = 15;            
+        const startRadius = 10;     
         const rowSpacing = 2.0;     
 
         for (let r = 0; r < rows; r++) {
@@ -69,8 +69,6 @@ const Audience = () => {
                 meshRef.current.setMatrixAt(index++, dummy.matrix);
             }
         }
-        // FIX: Update the instance count to match exactly how many seats were made.
-        // This hides the unused instances that were bunching up at (0,0,0) causing the black box artifact.
         meshRef.current.count = index; 
         meshRef.current.instanceMatrix.needsUpdate = true;
     }, [dummy]);
@@ -86,7 +84,7 @@ const Audience = () => {
 
 // --- MAIN COMPONENT ---
 const PrismStage = () => {
-    // 1. LIGHTING TARGETS (Invisible helpers)
+    // 1. LIGHTING TARGETS 
     const leftTarget = useMemo(() => {
         const t = new THREE.Object3D();
         t.position.set(-8, 0, -2); 
@@ -105,22 +103,29 @@ const PrismStage = () => {
         return t;
     }, []);
 
+    const backdropTarget = useMemo(() => {
+        const t = new THREE.Object3D();
+        t.position.set(0, 5, -5); 
+        return t;
+    }, []);
+
     return (
         <Canvas 
             shadows 
-            dpr={[1, 1.5]} // <--- ADDS MOBILE PERFORMANCE LIMIT
+            dpr={[1, 1.5]} 
             gl={{ antialias: true }} 
             camera={{ position: [0, 1, 24], fov: 45 }}
         >
             <color attach="background" args={['#050505']} />
             
-            {/* Fog: Blends the distant audience into darkness */}
-            <fog attach="fog" args={['#050505', 15, 45]} />
+            {/* Fog: Pushed further back to keep curtain visible */}
+            <fog attach="fog" args={['#050505', 20, 60]} />
 
             {/* --- INVISIBLE TARGETS --- */}
             <primitive object={leftTarget} visible={false} />
             <primitive object={rightTarget} visible={false} />
             <primitive object={stageTarget} visible={false} />
+            <primitive object={backdropTarget} visible={false} />
 
             {/* --- LIGHTING SETUP --- */}
             <ambientLight intensity={0.2} />
@@ -149,7 +154,6 @@ const PrismStage = () => {
                 shadow-bias={-0.0001}
             />
 
-            {/* Front Stage Light */}
             <spotLight
                 position={[0, 10, 40]}   
                 target={stageTarget}     
@@ -160,7 +164,6 @@ const PrismStage = () => {
                 shadow-bias={-0.0001}
             />
 
-            {/* Back Rim Light */}
             <spotLight
                 position={[0, 10, -20]} 
                 lookAt={() => new THREE.Vector3(0,0,0)}
@@ -170,11 +173,19 @@ const PrismStage = () => {
                 color="#ffffff"         
             />
 
+            {/* --- BACKDROP LIGHT (Boosted & Widened) --- */}
+            <spotLight
+                position={[0, 15, 5]}   // Moved closer to stage center
+                target={backdropTarget}     
+                angle={1.8}             // Wider angle to hit the sides
+                penumbra={0.5}           
+                intensity={1000}        // Much brighter
+                castShadow={false}
+            />
+
             {/* --- TEXT CONTENT --- */}
             <Center position={[0, 0.75, -5]}>
                 <group> 
-                    {/* LEFT TEXT */}
-                    {/* Position: Pushed back to Z = -5 */}
                     <Text3D 
                         material={redMaterial} 
                         {...textSettings} 
@@ -184,8 +195,6 @@ const PrismStage = () => {
                         PRISM OF
                     </Text3D>
 
-                    {/* RIGHT TEXT */}
-                    {/* Position: Pushed back to Z = -7 */}
                     <Text3D 
                         material={whiteMaterial} 
                         {...textSettings} 
@@ -201,7 +210,7 @@ const PrismStage = () => {
             <group>
                 {/* 1. Large Ground Floor */}
                 <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.1, -2.65]} receiveShadow>
-                    <planeGeometry args={[35, 22]} /> 
+                    <planeGeometry args={[50, 50]} /> 
                     <meshStandardMaterial color="#050505" roughness={0.9} metalness={0.1} />
                 </mesh>
 
@@ -211,8 +220,21 @@ const PrismStage = () => {
                     <meshStandardMaterial color="#1a1a1a" roughness={0.9} metalness={0.2} />
                 </mesh>
 
+                {/* --- CURTAIN WALL (Adjusted) --- */}
+                {/* Moved Forward to Z = -8 (Touching the stage back edge) */}
+                {/* Radius increased to 28 to wrap around the stage width (30) */}
+                <mesh position={[0, 8, 15]} rotation={[0, Math.PI, 0]} receiveShadow>
+                    {/* Radius: 28, Height: 35, Arc: 160 degrees */}
+                    <cylinderGeometry args={[28, 28, 35, 64, 1, true, -Math.PI / 2.2, Math.PI / 1.1]} />
+                    <meshStandardMaterial 
+                        color="#333333"  // Lighter Charcoal for visibility
+                        roughness={0.9}  // Matte fabric look
+                        metalness={0.1} 
+                        side={THREE.DoubleSide} 
+                    />
+                </mesh>
+
                 {/* --- ROUND MAT --- */}
-                {/* Position Z = 0. This moves it "Ahead" towards the audience. */}
                 <mesh position={[0, 0.01, 0]} receiveShadow>
                     <cylinderGeometry args={[2, 2, 0.02, 64]} /> 
                     <meshStandardMaterial color="#D92424" roughness={0.8} metalness={0.1} />
@@ -252,11 +274,11 @@ const PrismStage = () => {
             <OrbitControls 
                 makeDefault 
                 enablePan={false}
-                minPolarAngle={Math.PI / 2.3}
-                maxPolarAngle={Math.PI / 2.0}
-                minAzimuthAngle={-Math.PI / 1.5}
-                maxAzimuthAngle={Math.PI / 1.5}
-                maxDistance={30} 
+                minPolarAngle={Math.PI / 2.4}
+                maxPolarAngle={Math.PI / 2.1}
+                minAzimuthAngle={-Math.PI / 2.2}
+                maxAzimuthAngle={Math.PI / 2.2}
+                maxDistance={25} 
                 minDistance={15} 
             />
             <Environment preset="city" environmentIntensity={0.4} />
