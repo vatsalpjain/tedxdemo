@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 const Navbar = () => {
     return (
-        <nav className="bg-black text-white px-6 py-4">
+        <nav className="relative z-50 bg-black text-white px-6 py-4">
             <div className="max-w-full mx-auto flex items-center justify-between">
                 {/* Logo */}
                 <Link to="/" className="text-xl font-bold">
