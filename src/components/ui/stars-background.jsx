@@ -4,9 +4,9 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 const cn = (...classes) => classes.filter(Boolean).join(" ");
 
 export const StarsBackground = ({
-    starDensity = 0.00015,
+    starDensity = 0.00025,
     allStarsTwinkle = true,
-    twinkleProbability = 0.7,
+    twinkleProbability = 0.8,
     minTwinkleSpeed = 0.5,
     maxTwinkleSpeed = 1,
     className,

@@ -12,3 +12,27 @@
     -moz-osx-font-smoothing: grayscale;
   }
 }
+
+/* Custom animation for 3D Pin pulsing rings */
+@keyframes ping-slow {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  16.67% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.animate-ping-slow {
+  animation: ping-slow 8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
