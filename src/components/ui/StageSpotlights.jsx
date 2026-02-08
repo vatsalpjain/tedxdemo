@@ -1,17 +1,85 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 /**
  * StageSpotlights - 5 animated stage spotlights with sweeping motion
  * Enhanced with source glows, sharper beams, and theatrical effects
+ * Now supports focusing on cursor position when focusTarget is provided
  */
-const StageSpotlights = ({ isActive = false, colorPhase = 'white' }) => {
+const StageSpotlights = ({ isActive = false, colorPhase = 'white', focusTarget = null }) => {
+    const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1920);
+    const [sweepAngles, setSweepAngles] = useState({});
+    const animationRef = useRef(null);
+
+    // Track window width for angle calculations
+    useEffect(() => {
+        const handleResize = () => setWindowWidth(window.innerWidth);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     const spotlights = [
         { id: 1, position: '8%', delay: 0, sweepRange: 12, sweepDuration: 4.5, width: 280, intensity: 0.85 },
         { id: 2, position: '28%', delay: 0.15, sweepRange: 10, sweepDuration: 3.8, width: 320, intensity: 0.9 },
-        { id: 3, position: '50%', delay: 0.3, sweepRange: 6, sweepDuration: 5.2, width: 380, intensity: 1.0 }, // Center spotlight stronger
+        { id: 3, position: '50%', delay: 0.3, sweepRange: 6, sweepDuration: 5.2, width: 380, intensity: 1.0 },
         { id: 4, position: '72%', delay: 0.45, sweepRange: 10, sweepDuration: 4.0, width: 320, intensity: 0.9 },
         { id: 5, position: '92%', delay: 0.6, sweepRange: 12, sweepDuration: 4.3, width: 280, intensity: 0.85 },
     ];
+
+    // Manual sweep animation when not focusing
+    useEffect(() => {
+        if (focusTarget || !isActive) {
+            if (animationRef.current) {
+                cancelAnimationFrame(animationRef.current);
+            }
+            return;
+        }
+
+        const startTime = Date.now();
+
+        const animate = () => {
+            const elapsed = Date.now() - startTime;
+            const newAngles = {};
+
+            spotlights.forEach((spot) => {
+                // Calculate sweep angle based on time
+                const t = (elapsed / 1000 + spot.delay) / spot.sweepDuration;
+                const angle = Math.sin(t * Math.PI * 2) * spot.sweepRange;
+                newAngles[spot.id] = angle;
+            });
+
+            setSweepAngles(newAngles);
+            animationRef.current = requestAnimationFrame(animate);
+        };
+
+        animationRef.current = requestAnimationFrame(animate);
+
+        return () => {
+            if (animationRef.current) {
+                cancelAnimationFrame(animationRef.current);
+            }
+        };
+    }, [focusTarget, isActive]);
+
+    /**
+     * Calculate rotation angle from spotlight origin to cursor position
+     */
+    const calculateFocusAngle = (spotlightPosition) => {
+        if (!focusTarget) return null;
+
+        // Convert spotlight position (%) to pixels
+        const originX = (parseFloat(spotlightPosition) / 100) * windowWidth;
+
+        // Calculate horizontal delta from spotlight to cursor
+        const deltaX = focusTarget.x - originX;
+        const deltaY = focusTarget.y; // Distance down from top (cursor Y position)
+
+        // atan2(opposite, adjacent) - we want angle from vertical
+        // NEGATE to point TOWARD cursor instead of away
+        let angle = -Math.atan2(deltaX, deltaY) * (180 / Math.PI);
+
+        // Clamp to reasonable range
+        return Math.max(-40, Math.min(40, angle));
+    };
 
     const getBeamColor = (intensity = 1) => {
         if (colorPhase === 'red') {
@@ -19,21 +87,32 @@ const StageSpotlights = ({ isActive = false, colorPhase = 'white' }) => {
                 start: `rgba(220, 38, 38, ${0.55 * intensity})`,
                 mid: `rgba(220, 38, 38, ${0.25 * intensity})`,
                 end: 'rgba(220, 38, 38, 0)',
-                source: `rgba(255, 80, 80, ${0.9 * intensity})`,
             };
         }
         return {
             start: `rgba(255, 255, 255, ${0.45 * intensity})`,
             mid: `rgba(255, 255, 255, ${0.18 * intensity})`,
             end: 'rgba(255, 255, 255, 0)',
-            source: `rgba(255, 255, 240, ${0.95 * intensity})`,
         };
+    };
+
+    /**
+     * Get the current rotation angle for a spotlight
+     */
+    const getRotationAngle = (spot) => {
+        const focusAngle = calculateFocusAngle(spot.position);
+        if (focusAngle !== null) {
+            return focusAngle;
+        }
+        return sweepAngles[spot.id] || 0;
     };
 
     return (
         <div className="absolute top-0 left-0 w-full h-[101vh] overflow-hidden pointer-events-none" style={{ zIndex: 5 }}>
             {spotlights.map((spot) => {
                 const colors = getBeamColor(spot.intensity);
+                const rotationAngle = getRotationAngle(spot);
+
                 return (
                     <div
                         key={spot.id}
@@ -46,14 +125,12 @@ const StageSpotlights = ({ isActive = false, colorPhase = 'white' }) => {
                             transition: `opacity 1s ease-out ${spot.delay}s`,
                         }}
                     >
-                        {/* Main beam with sweep animation */}
+                        {/* Main beam with rotation */}
                         <div
                             style={{
                                 transformOrigin: 'top center',
-                                animation: isActive
-                                    ? `spotlight-sweep-${spot.id} ${spot.sweepDuration}s ease-in-out infinite`
-                                    : 'none',
-                                animationDelay: `${spot.delay + 0.8}s`,
+                                transform: `rotate(${rotationAngle}deg)`,
+                                transition: focusTarget ? 'transform 0.15s ease-out' : 'none',
                             }}
                         >
                             <div
@@ -72,7 +149,7 @@ const StageSpotlights = ({ isActive = false, colorPhase = 'white' }) => {
                                         )
                                     `,
                                     clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
-                                    filter: 'blur(38px)', // Reduced from 55px for sharper beams
+                                    filter: 'blur(38px)',
                                     opacity: 0.95,
                                     transition: 'background 1.8s ease',
                                     maskImage: 'linear-gradient(to bottom, black 0%, black 50%, transparent 95%)',
@@ -84,7 +161,7 @@ const StageSpotlights = ({ isActive = false, colorPhase = 'white' }) => {
                 );
             })}
 
-            {/* Central convergence glow - enhanced floor hit effect */}
+            {/* Central convergence glow */}
             <div
                 style={{
                     position: 'absolute',
@@ -102,33 +179,10 @@ const StageSpotlights = ({ isActive = false, colorPhase = 'white' }) => {
                     pointerEvents: 'none',
                 }}
             />
-
-            <style>
-                {spotlights.map((spot) => `
-                    @keyframes spotlight-sweep-${spot.id} {
-                        0%, 100% {
-                            transform: rotate(${-spot.sweepRange}deg);
-                        }
-                        50% {
-                            transform: rotate(${spot.sweepRange}deg);
-                        }
-                    }
-                `).join('\n')}
-                {`
-                    @keyframes spotlight-pulse {
-                        0%, 100% {
-                            opacity: 0.85;
-                            transform: translateX(-50%) scale(1);
-                        }
-                        50% {
-                            opacity: 1;
-                            transform: translateX(-50%) scale(1.15);
-                        }
-                    }
-                `}
-            </style>
         </div>
     );
 };
 
 export default StageSpotlights;
+
+

@@ -11,6 +11,8 @@ const EventsHero = () => {
     const [spotlightColor, setSpotlightColor] = useState('white');
     const [textRevealed, setTextRevealed] = useState(false);
     const [textIlluminated, setTextIlluminated] = useState(false);
+    const [cursorPosition, setCursorPosition] = useState(null);
+    const [isCursorInTextBox, setIsCursorInTextBox] = useState(false);
     const videoRef = useRef(null);
 
     useEffect(() => {
@@ -61,7 +63,11 @@ const EventsHero = () => {
             )}
 
             {/* Spotlights Layer */}
-            <StageSpotlights isActive={spotlightsActive} colorPhase={spotlightColor} />
+            <StageSpotlights
+                isActive={spotlightsActive}
+                colorPhase={spotlightColor}
+                focusTarget={isCursorInTextBox && textIlluminated ? cursorPosition : null}
+            />
 
             {/* Atmospheric Fog Layer */}
             <StageFog isActive={spotlightsActive} colorPhase={spotlightColor} />
@@ -72,7 +78,11 @@ const EventsHero = () => {
                 {/* Hero Text Content with Scale-Up Reveal */}
                 <div
                     className="relative text-center"
+                    onMouseMove={(e) => setCursorPosition({ x: e.clientX, y: e.clientY })}
+                    onMouseEnter={() => setIsCursorInTextBox(true)}
+                    onMouseLeave={() => { setIsCursorInTextBox(false); setCursorPosition(null); }}
                     style={{
+                        cursor: textIlluminated ? 'none' : 'default',
                         opacity: showVideo ? 0 : textRevealed ? (textIlluminated ? 1 : 0.2) : 0,
                         transform: textIlluminated
                             ? 'scale(1) translateY(0)'
