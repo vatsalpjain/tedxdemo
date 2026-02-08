@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import redLightVideo from '../assets/red_light.mp4';
 import StageSpotlights from './ui/StageSpotlights';
 import StageFog from './ui/StageFog';
+import Spotlight from './ui/spotlight';
 
 const EventsHero = () => {
     const [showVideo, setShowVideo] = useState(true);
@@ -97,6 +98,14 @@ const EventsHero = () => {
                         }}
                     />
 
+                    {/* Interactive cursor spotlight - only when text is illuminated */}
+                    {textIlluminated && (
+                        <Spotlight
+                            color="white"
+                            size={200}
+                        />
+                    )}
+
                     {/* PRISM OF */}
                     <h1
                         className="font-black uppercase tracking-tight leading-none"
@@ -104,7 +113,7 @@ const EventsHero = () => {
                             fontSize: 'clamp(3rem, 10vw, 7rem)',
                             color: '#ffffff',
                             textShadow: textIlluminated
-                                ? '0 0 15px rgba(255, 255, 255, 0.4), 0 0 40px rgba(255, 255, 255, 0.2), 0 -5px 30px rgba(255, 255, 255, 0.15)'
+                                ? '0 0 5px rgba(255, 255, 255, 0.1)'
                                 : 'none',
                             fontFamily: "'Segoe UI', 'Roboto', sans-serif",
                             letterSpacing: '0.05em',
@@ -121,7 +130,7 @@ const EventsHero = () => {
                             fontSize: 'clamp(3rem, 10vw, 7rem)',
                             color: '#dc2626',
                             textShadow: textIlluminated
-                                ? '0 0 20px rgba(220, 38, 38, 0.5), 0 0 50px rgba(220, 38, 38, 0.25), 0 -5px 35px rgba(220, 38, 38, 0.2)'
+                                ? '0 0 5px rgba(220, 38, 38, 0.1)'
                                 : 'none',
                             fontFamily: "'Segoe UI', 'Roboto', sans-serif",
                             letterSpacing: '0.02em',
