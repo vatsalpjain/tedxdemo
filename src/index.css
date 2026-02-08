@@ -36,3 +36,16 @@
 .animate-ping-slow {
   animation: ping-slow 8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
+
+@keyframes aurora {
+  from {
+    background-position: 50% 50%, 50% 50%;
+  }
+  to {
+    background-position: 350% 50%, 350% 50%;
+  }
+}
+
+.animate-aurora {
+  animation: aurora 60s linear infinite;
+}

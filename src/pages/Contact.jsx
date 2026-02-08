@@ -1,17 +1,13 @@
 import React, { useState } from 'react';
 import { PinContainer } from '../components/ui/3d-pin';
+import { AuroraBackground } from '../components/ui/aurora-background';
 import { Send, Phone, MapPin, Check } from 'lucide-react';
 
 const Contact = () => {
   const [isChecked, setIsChecked] = useState(false);
 
   return (
-    <div className="h-screen bg-black text-white w-full overflow-hidden flex flex-col lg:flex-row relative">
-      {/* Background Gradients */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-        <div className="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-red-900/10 blur-[120px] rounded-full"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-zinc-900/10 blur-[120px] rounded-full"></div>
-      </div>
+    <AuroraBackground showRadialGradient={false} className="h-screen bg-black text-white w-full overflow-hidden flex flex-col lg:flex-row relative">
 
       {/* Left Section - Info & Map */}
       <div className="w-full lg:w-1/2 flex flex-col p-8 lg:p-12 z-10 relative lg:border-r border-white/5 order-2 lg:order-1 h-full">
@@ -53,7 +49,7 @@ const Contact = () => {
             <PinContainer
               title="Open in Maps"
               href="https://www.google.com/maps?q=Dwarkadas+J.+Sanghvi+College+of+Engineering,+JVPD+Scheme,+Vile+Parle+West,+Mumbai"
-              containerClassName="h-[16rem] w-[24rem]" // Increased width from 20rem to 24rem
+              containerClassName="h-[16rem] w-[24rem]"
             >
               <div className="flex basis-full flex-col p-4 tracking-tight text-slate-100/50 w-[22rem] h-[16rem]">
                 <h3 className="max-w-xs !pb-2 !m-0 font-bold text-base text-slate-100">
@@ -67,7 +63,7 @@ const Contact = () => {
                     style={{ border: 0 }}
                     allowFullScreen=""
                     loading="lazy"
-                    className="opacity-100 transition-all duration-500" // Removed grayscale
+                    className="opacity-100 transition-all duration-500"
                   ></iframe>
                 </div>
               </div>
@@ -78,10 +74,8 @@ const Contact = () => {
 
       {/* Right Section - Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 lg:p-12 z-10 relative order-1 lg:order-2 h-full">
-        {/* Made form bigger (max-w-[32rem]) */}
         <form className="w-full max-w-[32rem] flex flex-col gap-5 bg-white/5 backdrop-blur-xl p-8 lg:p-10 rounded-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)]">
 
-          {/* Added Title "Mail" */}
           <h2 className="text-3xl font-bold text-white mb-2">Mail</h2>
 
           <div className="space-y-5">
@@ -133,7 +127,7 @@ const Contact = () => {
 
         </form>
       </div>
-    </div>
+    </AuroraBackground>
   );
 };
 

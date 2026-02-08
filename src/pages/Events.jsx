@@ -1,4 +1,4 @@
-import PrismStage from '../components/PrismStage';
+import EventsHero from '../components/EventsHero';
 import MicTimeline from '../components/MicTimeline';
 import { StarsBackground } from '../components/ui/stars-background';
 import { ShootingStars } from '../components/ui/shooting-stars';
@@ -28,9 +28,10 @@ const Events = () => {
 
             {/* Main Content Layer */}
             <div className="relative z-10">
-                {/* <div className="h-[calc(100vh-80px)]">
-                    <PrismStage />
-                </div> */}
+                {/* Hero Section with Video Intro */}
+                <EventsHero />
+
+                {/* Timeline Section */}
                 <MicTimeline />
             </div>
         </div>
