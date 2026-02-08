@@ -1,5 +1,6 @@
 import EventsHero from '../components/EventsHero';
 import MicTimeline from '../components/MicTimeline';
+import EventGallery from '../components/EventGallery';
 import { StarsBackground } from '../components/ui/stars-background';
 import { ShootingStars } from '../components/ui/shooting-stars';
 
@@ -33,6 +34,9 @@ const Events = () => {
 
                 {/* Timeline Section */}
                 <MicTimeline />
+
+                {/* Gallery Section */}
+                <EventGallery />
             </div>
         </div>
     );

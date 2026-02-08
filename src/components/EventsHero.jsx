@@ -17,19 +17,19 @@ const EventsHero = () => {
 
     useEffect(() => {
         // Timeline for dramatic "show opening" effect:
-        // 0-3s: Video plays
-        // 3s: Video fades out
-        // 3.8s: Spotlights + Fog turn on
-        // 4.5s: Text revealed (small)
-        // 5s: Spotlights go red
-        // 5.8s: Text scales up and illuminates
+        // 0-2s: Video plays
+        // 2s: Video fades out
+        // 2.8s: Spotlights + Fog turn on
+        // 3.5s: Text revealed (small)
+        // 4s: Spotlights go red
+        // 4.8s: Text scales up and illuminates
 
-        const fadeTimer = setTimeout(() => setVideoFading(true), 3000);
-        const hideVideoTimer = setTimeout(() => setShowVideo(false), 3800);
-        const spotlightsTimer = setTimeout(() => setSpotlightsActive(true), 3800);
-        const textRevealTimer = setTimeout(() => setTextRevealed(true), 4500);
-        const colorTimer = setTimeout(() => setSpotlightColor('red'), 5000);
-        const illuminateTimer = setTimeout(() => setTextIlluminated(true), 5800);
+        const fadeTimer = setTimeout(() => setVideoFading(true), 2000);
+        const hideVideoTimer = setTimeout(() => setShowVideo(false), 2800);
+        const spotlightsTimer = setTimeout(() => setSpotlightsActive(true), 2800);
+        const textRevealTimer = setTimeout(() => setTextRevealed(true), 3500);
+        const colorTimer = setTimeout(() => setSpotlightColor('red'), 4000);
+        const illuminateTimer = setTimeout(() => setTextIlluminated(true), 4800);
 
         return () => {
             clearTimeout(fadeTimer);
@@ -82,6 +82,7 @@ const EventsHero = () => {
                     onMouseEnter={() => setIsCursorInTextBox(true)}
                     onMouseLeave={() => { setIsCursorInTextBox(false); setCursorPosition(null); }}
                     style={{
+                        padding: '80px 120px', // Larger invisible hit area
                         cursor: textIlluminated ? 'none' : 'default',
                         opacity: showVideo ? 0 : textRevealed ? (textIlluminated ? 1 : 0.2) : 0,
                         transform: textIlluminated
@@ -111,7 +112,7 @@ const EventsHero = () => {
                     {/* Interactive cursor spotlight - only when text is illuminated */}
                     {textIlluminated && (
                         <Spotlight
-                            color="white"
+                            color="mixed"
                             size={200}
                         />
                     )}

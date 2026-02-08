@@ -18,11 +18,15 @@ const StageSpotlights = ({ isActive = false, colorPhase = 'white', focusTarget =
     }, []);
 
     const spotlights = [
-        { id: 1, position: '8%', delay: 0, sweepRange: 12, sweepDuration: 4.5, width: 280, intensity: 0.85 },
-        { id: 2, position: '28%', delay: 0.15, sweepRange: 10, sweepDuration: 3.8, width: 320, intensity: 0.9 },
-        { id: 3, position: '50%', delay: 0.3, sweepRange: 6, sweepDuration: 5.2, width: 380, intensity: 1.0 },
-        { id: 4, position: '72%', delay: 0.45, sweepRange: 10, sweepDuration: 4.0, width: 320, intensity: 0.9 },
-        { id: 5, position: '92%', delay: 0.6, sweepRange: 12, sweepDuration: 4.3, width: 280, intensity: 0.85 },
+        // White spotlights turn on first (delay 0-0.2)
+        { id: 1, position: '5%', delay: 0, sweepRange: 12, sweepDuration: 4.5, width: 260, intensity: 0.8, color: 'white' },
+        { id: 3, position: '35%', delay: 0.1, sweepRange: 8, sweepDuration: 4.2, width: 320, intensity: 0.9, color: 'white' },
+        { id: 5, position: '65%', delay: 0.15, sweepRange: 8, sweepDuration: 4.0, width: 320, intensity: 0.9, color: 'white' },
+        { id: 7, position: '95%', delay: 0.2, sweepRange: 12, sweepDuration: 4.4, width: 260, intensity: 0.8, color: 'white' },
+        // Red spotlights turn on after (delay 0.4-0.6)
+        { id: 2, position: '18%', delay: 0.4, sweepRange: 10, sweepDuration: 3.8, width: 300, intensity: 0.85, color: 'red' },
+        { id: 4, position: '50%', delay: 0.5, sweepRange: 6, sweepDuration: 5.2, width: 380, intensity: 1.0, color: 'red' },
+        { id: 6, position: '82%', delay: 0.6, sweepRange: 10, sweepDuration: 3.9, width: 300, intensity: 0.85, color: 'red' },
     ];
 
     // Manual sweep animation when not focusing
@@ -81,8 +85,9 @@ const StageSpotlights = ({ isActive = false, colorPhase = 'white', focusTarget =
         return Math.max(-40, Math.min(40, angle));
     };
 
-    const getBeamColor = (intensity = 1) => {
-        if (colorPhase === 'red') {
+    const getBeamColor = (intensity = 1, spotColor = 'white') => {
+        // Each spotlight keeps its own color (white stays white, red stays red)
+        if (spotColor === 'red') {
             return {
                 start: `rgba(220, 38, 38, ${0.55 * intensity})`,
                 mid: `rgba(220, 38, 38, ${0.25 * intensity})`,
@@ -110,7 +115,7 @@ const StageSpotlights = ({ isActive = false, colorPhase = 'white', focusTarget =
     return (
         <div className="absolute top-0 left-0 w-full h-[101vh] overflow-hidden pointer-events-none" style={{ zIndex: 5 }}>
             {spotlights.map((spot) => {
-                const colors = getBeamColor(spot.intensity);
+                const colors = getBeamColor(spot.intensity, spot.color);
                 const rotationAngle = getRotationAngle(spot);
 
                 return (

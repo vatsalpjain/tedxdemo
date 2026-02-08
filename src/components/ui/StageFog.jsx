@@ -15,7 +15,7 @@ const StageFog = ({ isActive = true, colorPhase = 'white' }) => {
             primary: 'rgba(255, 255, 255, 0.5)',
             secondary: 'rgba(220, 225, 235, 0.4)',
             accent: 'rgba(240, 240, 255, 0.2)',
-            wisp: 'rgba(255, 255, 255, 0.1)',
+            wisp: 'rgba(255, 255, 255, 0.5)',
         };
     };
 
@@ -37,25 +37,43 @@ const StageFog = ({ isActive = true, colorPhase = 'white' }) => {
             <svg className="absolute w-0 h-0">
                 <defs>
                     <filter id="floor-fog-noise">
-                        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" result="noise" />
+                        <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="4" result="noise" />
                         <feDisplacementMap in="SourceGraphic" in2="noise" scale="50" />
                     </filter>
                 </defs>
             </svg>
 
-            {/* LAYER 1: Dense Floor Carpet - sits at bottom, bright and opaque */}
+            {/* LAYER 1A: Dense Floor Carpet - moves LEFT to RIGHT (less intense) */}
             <div
-                className="absolute inset-x-[-50%] bottom-0 h-[50%]"
+                className="absolute inset-x-[-60%] bottom-0 h-[55%]"
                 style={{
                     background: `
-                        radial-gradient(ellipse 55% 45% at 50% 100%, ${colors.primary} 0%, transparent 75%),
+                        radial-gradient(ellipse 60% 40% at 50% 100%, ${colors.primary} 0%, transparent 80%),
                         linear-gradient(to top, ${colors.secondary} 0%, transparent 100%)
                     `,
-                    filter: 'blur(25px) url(#floor-fog-noise)',
+                    filter: 'blur(35px) url(#floor-fog-noise)',
                     animation: 'fog-flow-horizontal 40s linear infinite alternate',
                     mixBlendMode: 'screen',
                     transformOrigin: 'bottom center',
                     transition: 'background 1.8s ease',
+                    opacity: 0.4,
+                }}
+            />
+
+            {/* LAYER 1B: Dense Floor Carpet - moves RIGHT to LEFT (more intense) */}
+            <div
+                className="absolute inset-x-[-60%] bottom-0 h-[65%]"
+                style={{
+                    background: `
+                        radial-gradient(ellipse 55% 45% at 45% 100%, ${colors.secondary} 0%, transparent 75%),
+                        linear-gradient(to top, ${colors.primary} 0%, transparent 100%)
+                    `,
+                    filter: 'blur(28px) url(#floor-fog-noise)',
+                    animation: 'fog-flow-horizontal-opposite 45s linear infinite alternate',
+                    mixBlendMode: 'screen',
+                    transformOrigin: 'bottom center',
+                    transition: 'background 1.8s ease',
+                    opacity: 1.0,
                 }}
             />
 
@@ -120,6 +138,12 @@ const StageFog = ({ isActive = true, colorPhase = 'white' }) => {
                     0% { transform: translateX(0) scaleY(1); }
                     50% { transform: translateX(10%) scaleY(1.1); }
                     100% { transform: translateX(-10%) scaleY(1); }
+                }
+
+                @keyframes fog-flow-horizontal-opposite {
+                    0% { transform: translateX(0) scaleY(1); }
+                    50% { transform: translateX(-12%) scaleY(1.05); }
+                    100% { transform: translateX(8%) scaleY(1); }
                 }
 
                 @keyframes fog-flow-horizontal-reverse {

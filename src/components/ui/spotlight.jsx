@@ -29,6 +29,10 @@ export function Spotlight({
         if (color === 'red') {
             return 'radial-gradient(circle at center, rgba(220, 38, 38, 0.6) 0%, rgba(185, 28, 28, 0.4) 30%, rgba(127, 29, 29, 0.2) 60%, transparent 80%)';
         }
+        if (color === 'mixed') {
+            // Red and white mix - warm pinkish glow like fog
+            return 'radial-gradient(circle at center, rgba(255, 200, 200, 0.65) 0%, rgba(255, 150, 150, 0.45) 25%, rgba(220, 100, 100, 0.3) 50%, rgba(180, 80, 80, 0.15) 70%, transparent 85%)';
+        }
         return 'radial-gradient(circle at center, rgba(255, 255, 255, 0.6) 0%, rgba(200, 200, 200, 0.4) 30%, rgba(150, 150, 150, 0.2) 60%, transparent 80%)';
     };
 

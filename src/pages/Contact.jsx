@@ -16,7 +16,7 @@ const Contact = () => {
         <div className="flex-shrink-0 mb-4 lg:mb-0">
           {/* Header: Smaller and One Line */}
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-8 tracking-wide lg:-mt-2">
-            Let's Work <span className="text-red-600">Together</span>.
+            Get In <span className="text-red-600">Touch</span>.
           </h1>
 
           <div className="grid gap-5 text-zinc-400">
@@ -38,6 +38,20 @@ const Contact = () => {
                 <p className="font-semibold text-white mb-1">Call Us</p>
                 <p className="text-xs md:text-sm hover:text-red-400 transition-colors cursor-pointer">Vinil Shah: 93095 50693</p>
                 <p className="text-xs md:text-sm hover:text-red-400 transition-colors cursor-pointer">Harshil Khara: 95299 49219</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <div className="p-2 bg-zinc-900/50 rounded-lg border border-zinc-800">
+                <Send className="w-5 h-5 text-red-500" />
+              </div>
+              <div className="text-sm">
+                <p className="font-semibold text-white mb-1">Email Us</p>
+                <a
+                  href="mailto:tedxdjsce2324@gmail.com"
+                  className="text-xs md:text-sm hover:text-red-400 transition-colors cursor-pointer"
+                >
+                  tedxdjsce2324@gmail.com
+                </a>
               </div>
             </div>
           </div>
@@ -76,7 +90,7 @@ const Contact = () => {
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 lg:p-12 z-10 relative order-1 lg:order-2 h-full">
         <form className="w-full max-w-[32rem] flex flex-col gap-5 bg-white/5 backdrop-blur-xl p-8 lg:p-10 rounded-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.36)]">
 
-          <h2 className="text-3xl font-bold text-white mb-2">Mail</h2>
+          <h2 className="text-3xl font-bold text-white mb-2">Send Us a Message</h2>
 
           <div className="space-y-5">
             <div className="group">
