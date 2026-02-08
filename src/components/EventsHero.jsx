@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import redLightVideo from '../assets/red_light.mp4';
 import StageSpotlights from './ui/StageSpotlights';
+import StageFog from './ui/StageFog';
 
 const EventsHero = () => {
     const [showVideo, setShowVideo] = useState(true);
@@ -13,18 +14,19 @@ const EventsHero = () => {
 
     useEffect(() => {
         // Timeline for dramatic "show opening" effect:
-        // 0-6s: Video plays
-        // 6s: Video fades out
-        // 6.8s: Spotlights turn on (white) + text becomes faintly visible
-        // 8.5s: Spotlights go red
-        // 9.5s: Text scales up and illuminates
+        // 0-3s: Video plays
+        // 3s: Video fades out
+        // 3.8s: Spotlights + Fog turn on
+        // 4.5s: Text revealed (small)
+        // 5s: Spotlights go red
+        // 5.8s: Text scales up and illuminates
 
-        const fadeTimer = setTimeout(() => setVideoFading(true), 6000);
-        const hideVideoTimer = setTimeout(() => setShowVideo(false), 6800);
-        const spotlightsTimer = setTimeout(() => setSpotlightsActive(true), 6800);
-        const textRevealTimer = setTimeout(() => setTextRevealed(true), 7500);
-        const colorTimer = setTimeout(() => setSpotlightColor('red'), 8500);
-        const illuminateTimer = setTimeout(() => setTextIlluminated(true), 9500);
+        const fadeTimer = setTimeout(() => setVideoFading(true), 3000);
+        const hideVideoTimer = setTimeout(() => setShowVideo(false), 3800);
+        const spotlightsTimer = setTimeout(() => setSpotlightsActive(true), 3800);
+        const textRevealTimer = setTimeout(() => setTextRevealed(true), 4500);
+        const colorTimer = setTimeout(() => setSpotlightColor('red'), 5000);
+        const illuminateTimer = setTimeout(() => setTextIlluminated(true), 5800);
 
         return () => {
             clearTimeout(fadeTimer);
@@ -37,7 +39,7 @@ const EventsHero = () => {
     }, []);
 
     return (
-        <div className="relative w-full h-screen overflow-hidden bg-black">
+        <div className="relative w-full h-[101vh] overflow-hidden bg-black">
             {/* Video Intro Layer */}
             {showVideo && (
                 <div
@@ -60,23 +62,11 @@ const EventsHero = () => {
             {/* Spotlights Layer */}
             <StageSpotlights isActive={spotlightsActive} colorPhase={spotlightColor} />
 
-            {/* Stage Floor Glow - where the "star" stands */}
-            <div
-                className="absolute bottom-0 left-1/2 -translate-x-1/2 pointer-events-none"
-                style={{
-                    width: '100%',
-                    height: '40%',
-                    background: spotlightColor === 'red'
-                        ? 'radial-gradient(ellipse 50% 60% at 50% 100%, rgba(220, 38, 38, 0.25) 0%, rgba(220, 38, 38, 0.08) 40%, transparent 70%)'
-                        : 'radial-gradient(ellipse 50% 60% at 50% 100%, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 40%, transparent 70%)',
-                    opacity: spotlightsActive ? 1 : 0,
-                    transition: 'opacity 1.5s ease 0.5s, background 1.8s ease',
-                    zIndex: 8,
-                }}
-            />
+            {/* Atmospheric Fog Layer */}
+            <StageFog isActive={spotlightsActive} colorPhase={spotlightColor} />
 
             {/* Hero Text Section */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center z-20">
+            <div className="absolute inset-0 flex flex-col items-center justify-center z-20 pt-[20vh]">
 
                 {/* Hero Text Content with Scale-Up Reveal */}
                 <div
@@ -114,8 +104,8 @@ const EventsHero = () => {
                             fontSize: 'clamp(3rem, 10vw, 7rem)',
                             color: '#ffffff',
                             textShadow: textIlluminated
-                                ? '0 0 30px rgba(255, 255, 255, 0.5), 0 0 60px rgba(255, 255, 255, 0.3), 0 0 100px rgba(220, 38, 38, 0.3)'
-                                : '0 0 5px rgba(255, 255, 255, 0.1)',
+                                ? '0 0 15px rgba(255, 255, 255, 0.4), 0 0 40px rgba(255, 255, 255, 0.2), 0 -5px 30px rgba(255, 255, 255, 0.15)'
+                                : 'none',
                             fontFamily: "'Segoe UI', 'Roboto', sans-serif",
                             letterSpacing: '0.05em',
                             transition: 'text-shadow 1.2s ease',
@@ -131,8 +121,8 @@ const EventsHero = () => {
                             fontSize: 'clamp(3rem, 10vw, 7rem)',
                             color: '#dc2626',
                             textShadow: textIlluminated
-                                ? '0 0 30px rgba(220, 38, 38, 0.5), 0 0 60px rgba(220, 38, 38, 0.3), 0 0 100px rgba(220, 38, 38, 0.2)'
-                                : '0 0 5px rgba(220, 38, 38, 0.1)',
+                                ? '0 0 20px rgba(220, 38, 38, 0.5), 0 0 50px rgba(220, 38, 38, 0.25), 0 -5px 35px rgba(220, 38, 38, 0.2)'
+                                : 'none',
                             fontFamily: "'Segoe UI', 'Roboto', sans-serif",
                             letterSpacing: '0.02em',
                             marginTop: '-0.1em',
@@ -141,20 +131,6 @@ const EventsHero = () => {
                     >
                         PERSPECTIVES
                     </h1>
-
-                    {/* Tagline */}
-                    <p
-                        className="mt-8 italic"
-                        style={{
-                            fontSize: 'clamp(1rem, 2vw, 1.5rem)',
-                            color: textIlluminated ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.2)',
-                            fontFamily: "'Georgia', serif",
-                            letterSpacing: '0.08em',
-                            transition: 'color 1.2s ease',
-                        }}
-                    >
-                        "Voices Worth Spreading"
-                    </p>
                 </div>
             </div>
         </div>
